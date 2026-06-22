@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Land — 중개는 사람이 아니라 시스템이다</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<style>
+  :root{
+    --green:#147B58;          /* BCG brand green — accent / points */
+    --green-deep:#00422B;      /* deep forest — dark bands + headlines */
+    --paper:#FFFFFF;           /* main */
+    --text:#2B332E;            /* body on white */
+    --muted:#5C665E;           /* muted on white */
+    --muted-d:rgba(255,255,255,.68); /* muted on deep green */
+    --line:rgba(0,66,43,.13);
+    --line-d:rgba(255,255,255,.18);
+    --maxw:1180px;
+    --sans:"Pretendard Variable","Pretendard",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    line-height:1.6;
+  }
+  ::selection{background:var(--green);color:#fff}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;
+    backdrop-filter:saturate(120%) blur(8px);
+    background:rgba(255,255,255,0);
+    transition:background .4s ease,border-color .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--green-deep)}
+  .brand b{color:var(--green);font-weight:800}
+  .nav-cta{
+    font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    padding:9px 17px;border:1px solid var(--line);border-radius:999px;
+    color:var(--green-deep);transition:all .25s ease;
+  }
+  .nav-cta:hover{border-color:var(--green);color:var(--green)}
+  @media(max-width:620px){.nav-cta{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;min-height:100svh;display:flex;align-items:center;
+    background:
+      radial-gradient(120% 90% at 82% 6%,rgba(20,123,88,.06),transparent 52%),
+      var(--paper);
+    overflow:hidden;
+  }
+  .hero-inner{position:relative;z-index:2;padding-top:120px;padding-bottom:90px;width:100%}
+  .eyebrow{
+    font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--green);margin-bottom:30px;
+    opacity:0;transform:translateY(14px);
+  }
+  h1.hero-h{
+    font-weight:800;
+    font-size:clamp(2.7rem,7.4vw,5.6rem);line-height:1.04;letter-spacing:-.03em;
+    color:var(--green-deep);
+  }
+  h1.hero-h .line{display:block;overflow:hidden}
+  h1.hero-h .line span{display:block;opacity:0;transform:translateY(110%)}
+  h1.hero-h em{font-style:normal;color:var(--green)}
+  .hero-sub{
+    margin-top:34px;max-width:540px;font-size:clamp(1rem,1.6vw,1.18rem);
+    color:var(--muted);font-weight:400;line-height:1.65;
+    opacity:0;transform:translateY(14px);
+  }
+  .hero-actions{margin-top:42px;display:flex;gap:14px;flex-wrap:wrap;opacity:0;transform:translateY(14px)}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:15px;font-weight:600;padding:15px 26px;border-radius:999px;
+    transition:transform .2s ease,background .25s ease,border-color .25s ease,color .25s ease;
+  }
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{transform:translateY(-2px);background:var(--green-deep)}
+  .btn-ghost{border:1px solid var(--line);color:var(--green-deep)}
+  .btn-ghost:hover{border-color:var(--green);color:var(--green)}
+  .btn .arr{transition:transform .25s ease}
+  .btn:hover .arr{transform:translateX(4px)}
+  .hero.loaded .eyebrow,.hero.loaded .hero-sub,.hero.loaded .hero-actions{
+    opacity:1;transform:none;transition:opacity .9s ease,transform .9s ease;
+  }
+  .hero.loaded .hero-sub{transition-delay:.5s}
+  .hero.loaded .hero-actions{transition-delay:.65s}
+  .hero.loaded h1.hero-h .line span{
+    opacity:1;transform:none;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s ease;
+  }
+  .hero.loaded h1.hero-h .line:nth-child(2) span{transition-delay:.12s}
+  .scroll-hint{
+    position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:3;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .scroll-hint .bar{width:1px;height:38px;background:linear-gradient(var(--green),transparent)}
+
+  /* ---------- generic section ---------- */
+  section{position:relative}
+  .pad{padding:clamp(90px,12vw,150px) 0}
+  .sec-eyebrow{
+    font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--green);margin-bottom:22px;display:flex;align-items:center;gap:12px;
+  }
+  .sec-eyebrow::before{content:"";width:26px;height:1px;background:var(--green)}
+  .h2{
+    font-weight:800;
+    font-size:clamp(1.95rem,4.3vw,3.2rem);line-height:1.14;letter-spacing:-.025em;color:var(--green-deep);
+  }
+
+  /* ---------- problem ---------- */
+  .lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+  @media(max-width:820px){.lead-grid{grid-template-columns:1fr;gap:34px}}
+  .lead-grid p{font-size:clamp(1rem,1.5vw,1.14rem);color:var(--muted);max-width:46ch}
+  .lead-grid p + p{margin-top:18px}
+  .pull{
+    font-weight:700;font-size:clamp(1.25rem,2.4vw,1.6rem);
+    line-height:1.4;color:var(--green-deep);letter-spacing:-.01em;
+  }
+  .pull .mark{color:var(--green)}
+
+  /* ---------- signature: 유령 계약 (white) ---------- */
+  .ghost{background:var(--paper);overflow:hidden}
+  .ghost-head{max-width:680px;margin-bottom:58px}
+  .ghost-head h2{
+    font-weight:800;
+    font-size:clamp(2rem,4.7vw,3.4rem);line-height:1.12;letter-spacing:-.025em;color:var(--green-deep);
+  }
+  .ghost-head p{margin-top:20px;color:var(--muted);font-size:clamp(1rem,1.5vw,1.12rem);max-width:52ch}
+  .ghost-stage{
+    display:grid;grid-template-columns:repeat(10,1fr);gap:13px;
+    padding:38px 0 8px;max-width:760px;
+  }
+  @media(max-width:640px){.ghost-stage{grid-template-columns:repeat(6,1fr);gap:11px}}
+  .lead{
+    aspect-ratio:1;border-radius:7px;border:1px solid var(--line);
+    background:rgba(0,66,43,.05);
+    transition:all .7s cubic-bezier(.2,.7,.2,1);
+  }
+  .ghost-stage.run .lead.fade{opacity:.28;border-color:rgba(0,66,43,.08);transform:scale(.86)}
+  .ghost-stage.run .lead.leak{
+    opacity:1;border-color:var(--green);
+    background:var(--green);
+    box-shadow:0 6px 22px rgba(20,123,88,.32);transform:scale(1.05);
+  }
+  .lead:nth-child(n){transition-delay:calc(var(--i,0) * 45ms)}
+  .ghost-foot{
+    display:flex;gap:46px;align-items:flex-end;flex-wrap:wrap;
+    margin-top:46px;padding-top:42px;border-top:1px solid var(--line);
+  }
+  .ghost-stat{display:flex;align-items:baseline;gap:14px}
+  .ghost-stat .num{
+    font-weight:800;font-size:clamp(3.4rem,9vw,6rem);
+    line-height:.9;color:var(--green);letter-spacing:-.04em;
+  }
+  .ghost-stat .of{font-weight:700;font-size:clamp(1.1rem,2vw,1.5rem);color:var(--muted)}
+  .ghost-foot .desc{max-width:34ch;color:var(--text);font-size:1.02rem;line-height:1.5}
+  .ghost-foot .desc b{color:var(--green-deep);font-weight:700}
+  .tag-ph{font-size:11px;color:var(--muted);letter-spacing:.04em;display:block;margin-top:8px;opacity:.75}
+
+  /* ---------- solution (white) ---------- */
+  .sol{background:var(--paper);color:var(--text)}
+  .sol-head{max-width:760px;margin-bottom:14px}
+  .sol-head .h2 .mark{color:var(--green)}
+  .sol-head .note{margin-top:22px;color:var(--muted);max-width:50ch;font-size:1.06rem}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:62px;border-top:1px solid var(--line)}
+  @media(max-width:820px){.pillars{grid-template-columns:1fr}}
+  .pillar{padding:38px 30px 44px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+  .pillar:nth-child(3){border-right:none}
+  @media(max-width:820px){.pillar{border-right:none}}
+  .pillar .pn{font-weight:700;font-size:15px;color:var(--green);letter-spacing:.02em}
+  .pillar h3{font-weight:700;font-size:1.4rem;margin:18px 0 12px;letter-spacing:-.01em;color:var(--green-deep)}
+  .pillar p{color:var(--muted);font-size:.99rem;line-height:1.6}
+
+  /* ---------- impact numbers (deep green band) ---------- */
+  .impact{background:var(--green-deep);color:#fff}
+  .impact .sec-eyebrow{color:rgba(255,255,255,.72);margin-bottom:46px}
+  .impact .sec-eyebrow::before{background:rgba(255,255,255,.5)}
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  @media(max-width:900px){.nums{grid-template-columns:repeat(2,1fr);gap:28px}}
+  @media(max-width:480px){.nums{grid-template-columns:1fr}}
+  .ncard{padding:30px 4px 30px 0;border-top:1px solid var(--line-d)}
+  .ncard .big{
+    font-weight:800;font-size:clamp(3rem,6vw,4.3rem);
+    line-height:1;letter-spacing:-.04em;color:#fff;
+  }
+  .ncard .big .u{font-size:.5em;font-weight:700;color:rgba(255,255,255,.6);margin-left:4px;letter-spacing:-.01em}
+  .ncard .lab{margin-top:16px;color:var(--muted-d);font-size:.96rem;line-height:1.5;max-width:24ch}
+
+  /* ---------- why now (white) ---------- */
+  .why{background:var(--paper);color:var(--text)}
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+  @media(max-width:880px){.why-grid{grid-template-columns:1fr;gap:38px}}
+  .why-list{list-style:none;border-top:1px solid var(--line)}
+  .why-list li{padding:26px 0;border-bottom:1px solid var(--line);display:flex;gap:20px}
+  .why-list .k{font-weight:700;font-size:14px;color:var(--green);padding-top:5px;min-width:30px}
+  .why-list h4{font-weight:700;font-size:1.18rem;margin-bottom:7px;letter-spacing:-.01em;color:var(--green-deep)}
+  .why-list p{color:var(--muted);font-size:.99rem;max-width:42ch}
+
+  /* ---------- join (white) ---------- */
+  .join{background:var(--paper);text-align:left}
+  .join-inner{max-width:760px}
+  .join h2{
+    font-weight:800;
+    font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.1;letter-spacing:-.03em;color:var(--green-deep);
+  }
+  .join h2 em{font-style:normal;color:var(--green)}
+  .join p{margin-top:24px;color:var(--muted);font-size:clamp(1.02rem,1.6vw,1.18rem);max-width:48ch}
+  .join .tag{
+    display:inline-block;margin-bottom:28px;font-size:12.5px;font-weight:600;
+    letter-spacing:.04em;color:var(--green);padding:7px 15px;
+    border:1px solid rgba(20,123,88,.35);border-radius:999px;
+  }
+  .join-actions{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+
+  /* ---------- footer (deep green) ---------- */
+  footer{background:var(--green-deep);padding:54px 0 46px;color:#fff}
+  .foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-end}
+  .foot-brand{font-weight:800;font-size:25px;letter-spacing:-.02em;color:#fff}
+  .foot-brand b{color:#fff;font-weight:800}
+  .foot-brand .tl{display:block;margin-top:10px;font-weight:400;font-size:13.5px;color:var(--muted-d);letter-spacing:0}
+  .foot-contact{font-size:14px;color:var(--muted-d);line-height:1.9;text-align:right}
+  .foot-contact .ph{color:rgba(255,255,255,.88)}
+  @media(max-width:620px){.foot-grid{flex-direction:column;align-items:flex-start}.foot-contact{text-align:left}}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    .reveal,.hero .eyebrow,.hero-sub,.hero-actions,h1.hero-h .line span{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="brand"><b>L</b>and</div>
+  <a href="#join" class="nav-cta">함께 만들 사람을 찾습니다</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Land · 부동산 중개 시스템</div>
+    <h1 class="hero-h">
+      <span class="line"><span>중개는 사람이 아니라</span></span>
+      <span class="line"><span><em>시스템</em>이다.</span></span>
+    </h1>
+    <p class="hero-sub">누가 하든 같은 품질이 나오도록. Land는 중개에 남아 있던 거대한 분산을 시스템으로 없앱니다.</p>
+    <div class="hero-actions">
+      <a href="mailto:ldwldw080448@gmail.com?subject=%5BLand%5D%20%EB%8F%84%EC%9E%85%20%EB%AC%B8%EC%9D%98" class="btn btn-primary">도입 문의하기 <span class="arr">→</span></a>
+      <a href="#join" class="btn btn-ghost">합류하기</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><span class="bar"></span></div>
+</header>
+
+<!-- PROBLEM -->
+<section class="light pad">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">문제</div>
+    <div class="lead-grid">
+      <h2 class="h2 reveal">지금의 중개는<br>복불복입니다.</h2>
+      <div class="reveal">
+        <p>같은 30억짜리 아파트를 팔아도, 어느 중개사의 문을 여느냐에 따라 결과가 천차만별입니다. 응대도, 매물 관리도, 협상도 전부 사람에게 달려 있습니다.</p>
+        <p class="pull">서비스의 품질이 아니라, <span class="mark">품질의 분산</span>이 진짜 문제입니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURE: 유령 계약 -->
+<section class="ghost pad" id="ghost">
+  <div class="wrap">
+    <div class="ghost-head reveal">
+      <div class="sec-eyebrow">유령 계약</div>
+      <h2>당신이 놓친 고객은<br>사라지지 않습니다.</h2>
+      <p>응대가 어긋나 떠나보낸 고객. 그들은 시장에서 증발하는 게 아니라, 90일 안에 바로 옆 부동산에서 계약합니다. 아무도 보지 않던 이 데이터가 Land의 해자입니다.</p>
+    </div>
+
+    <div class="ghost-stage" id="stage" aria-hidden="true"></div>
+
+    <div class="ghost-foot reveal">
+      <div class="ghost-stat">
+        <span class="num" id="ghostNum">37</span>
+        <span class="of">%</span>
+      </div>
+      <div class="desc">
+        놓친 고객의 <b>37%</b>가 90일 안에 경쟁 중개를 통해 계약을 완료합니다.
+        <span class="tag-ph">※ 내부 추정치 — 율제 실측 데이터로 교체 예정</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="sol pad">
+  <div class="wrap">
+    <div class="sol-head">
+      <div class="sec-eyebrow reveal">해결</div>
+      <h2 class="h2 reveal">우리는 평균이 아니라<br><span class="mark">분산을 팝니다.</span></h2>
+      <p class="note reveal">신입이 하든 베테랑이 하든, 시스템에 태우면 똑같이 80점이 나옵니다. 고객·매물·응대를 전부 시스템화한 결과입니다.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal">
+        <div class="pn">01</div>
+        <h3>고객 관리</h3>
+        <p>거절한 리드까지 한 명도 흘리지 않고 추적·관리합니다. 모든 접점이 데이터로 남습니다.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="pn">02</div>
+        <h3>매물 관리</h3>
+        <p>표준화된 매물 DB와 이력으로, 누가 맡아도 동일한 정보 품질을 보장합니다.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="pn">03</div>
+        <h3>응대 표준화</h3>
+        <p>경험에 의존하던 협상과 응대를 프로세스로 만듭니다. 품질의 하한선을 끌어올립니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT NUMBERS -->
+<section class="impact pad">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">우리가 보는 시장</div>
+    <div class="nums">
+      <div class="ncard reveal">
+        <div class="big">6<span class="u">개 구</span></div>
+        <div class="lab">강남·서초·송파·용산·성동·분당판교 — 자산이 집중된 핵심 권역</div>
+      </div>
+      <div class="ncard reveal">
+        <div class="big">39<span class="u">+</span></div>
+        <div class="lab">추적 중인 재건축 이주 수요 프로젝트</div>
+      </div>
+      <div class="ncard reveal">
+        <div class="big">30–50<span class="u">억</span></div>
+        <div class="lab">핵심 타깃 고객의 보유 자산 구간</div>
+      </div>
+      <div class="ncard reveal">
+        <div class="big">1<span class="u">개 법인</span></div>
+        <div class="lab">이미 실거래로 가설을 검증 중인 라이브 중개 실험실</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section class="why pad">
+  <div class="wrap why-grid">
+    <div>
+      <div class="sec-eyebrow reveal">왜 지금인가</div>
+      <h2 class="h2 reveal">판이 뒤집히는<br>순간에 들어갑니다.</h2>
+    </div>
+    <ul class="why-list reveal">
+      <li><span class="k">01</span><div><h4>이미 돌아가는 실험실</h4><p>목업이 아닙니다. 라이선스 중개법인이 실거래 데이터로 매일 가설을 검증합니다.</p></div></li>
+      <li><span class="k">02</span><div><h4>운영자가 만듭니다</h4><p>로봇 푸드테크에서 제품을 0→100개 매장까지 배포한 PM 출신, 연쇄 창업가가 이끕니다.</p></div></li>
+      <li><span class="k">03</span><div><h4>구조가 흔들립니다</h4><p>중개보수 상한, 대형 자본의 진입, 재건축 이주 파동. 동네 부동산 모델이 흔들리는 지금이 자리입니다.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="join pad" id="join">
+  <div class="wrap join-inner">
+    <span class="tag reveal">공동창업급 인턴 모집</span>
+    <h2 class="reveal">0 → 1, <em>한 축을 통째로.</em></h2>
+    <p class="reveal">시키는 일을 하는 자리가 아닙니다. 제품·데이터·그로스·브랜드 중 한 축을 오너십 갖고 처음부터 만드는 자리. 타이틀은 인턴, 스코프는 공동창업입니다.</p>
+    <div class="join-actions reveal">
+      <a href="mailto:ldwldw080448@gmail.com?subject=%5BLand%5D%20%ED%95%A9%EB%A5%98%20%EB%AC%B8%EC%9D%98" class="btn btn-primary">합류 문의 <span class="arr">→</span></a>
+      <a href="#hero" class="btn btn-ghost">다시 보기</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand"><b>L</b>and<span class="tl">중개는 사람이 아니라 시스템이다.</span></div>
+    <div class="foot-contact">
+      <div>이동원 · 대표</div>
+      <div class="ph">010-8199-3869</div>
+      <div>ldwldw080448@gmail.com</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40),{passive:true});
+
+  addEventListener('load',()=>document.getElementById('hero').classList.add('loaded'));
+  setTimeout(()=>document.getElementById('hero').classList.add('loaded'),60);
+
+  const stage=document.getElementById('stage');
+  const TOTAL=30;
+  for(let i=0;i<TOTAL;i++){
+    const cell=document.createElement('div');
+    cell.className='lead';
+    cell.style.setProperty('--i',i);
+    stage.appendChild(cell);
+  }
+  const cells=[...stage.children];
+  const fadeList=[2,4,5,7,9,11,12,14,16,18,19,21,23,24,26,28,29];
+  const leakList=[5,12,18,24,29];
+  fadeList.forEach(i=>cells[i]&&cells[i].classList.add('fade'));
+
+  const prefersReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.18});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  const stageIO=new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting)return;
+      stageIO.unobserve(e.target);
+      stage.classList.add('run');
+      setTimeout(()=>{
+        leakList.forEach(i=>{cells[i].classList.remove('fade');cells[i].classList.add('leak')});
+      }, prefersReduced?0:1100);
+    })
+  },{threshold:.4});
+  stageIO.observe(stage);
+</script>
+</body>
+</html>
